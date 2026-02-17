@@ -1,0 +1,13 @@
+/**
+ * Prisma Configuration (Prisma 7+)
+ * Database connection config moved from schema.prisma
+ */
+
+module.exports = {
+  datasources: {
+    db: {
+      url: process.env.DATABASE_URL || '',
+    },
+  },
+}
+

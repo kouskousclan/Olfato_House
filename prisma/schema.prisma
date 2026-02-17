@@ -1,0 +1,106 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Perfume {
+  id              String      @id @default(uuid()) @db.Uuid
+  sku             String      @unique
+  name            String
+  genre           Genre
+  inspiration     String
+  price           Decimal     @default(0) @db.Decimal(10, 2)
+  image_url       String?
+  description_fr  String?     @db.Text
+  description_en  String?     @db.Text
+  description_ar  String?     @db.Text
+  stock_status    StockStatus @default(en_stock)
+  is_featured     Boolean     @default(false)
+  views_count     Int         @default(0)
+  Ref_Supp        String?
+  olfactory_profile String?
+  created_at      DateTime    @default(now())
+  updated_at      DateTime    @updatedAt
+
+  @@index([sku])
+  @@index([genre, is_featured])
+  @@index([stock_status])
+  @@index([is_featured, created_at])
+  @@map("perfumes")
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default("user") // "admin" or "user"
+  accounts      Account[]
+  sessions      Session[]
+  
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Account {
+  id                 String  @id @default(uuid()) @db.Uuid
+  userId             String  @db.Uuid
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String? @db.Text
+  access_token       String? @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String? @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid()) @db.Uuid
+  sessionToken String   @unique
+  userId       String   @db.Uuid
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+enum Genre {
+  Homme
+  Femme
+  Mixte
+}
+
+enum StockStatus {
+  en_stock
+  rupture
+  limite
+}

@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# sensitive files
+API_MDP.txt
+supabase_keys.json
+supabase_keys_full.json
+supabase_rls_policies.sql
+database_optimizations.sql
+
+# playwright
+/playwright-report
+/test-results
